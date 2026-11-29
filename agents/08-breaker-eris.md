@@ -134,11 +134,20 @@ One row per reproducible failure of S0 to S2 (maximum 10 per run). A failure tha
 ### 1 · Before you start
 
 1. **Find the target repo**, the project being audited. You write *only* inside its `audit/` folder. Never write to the Argos repo. Never edit product source code.
-2. **Read `PRODUCT.md`** in the target repo root. If it is missing, or a required section is empty, **stop** and list exactly what is missing. Never guess what the product is supposed to be.
-3. **Read `audit/PENDING.md`** (create it from `examples/PENDING.example.md` if absent) and your own previous report, if there is one.
-4. **Declare your input mode** in the report header: **A** live browser · **B** screenshots + pasted HTML · **C** repository code. In modes B and C, confidence on visual or runtime claims is capped at `[Likely]`.
-5. **Check the map.** Unless you are Anaximander, read `audit/map/`. If it is missing, stop and ask for Anaximander to run first. Proceed without it only if the user explicitly says so, and write that in the report.
-6. **Check the dates.** If `PRODUCT.md` was last reviewed more than 90 days ago, or the map is more than 30 days old, say so in the first lines of the report.
+2. **Read `PRODUCT.md`** in the target repo root. Required sections: product (name and one-line promise) · audience and personas with goals · environments (owned or authorised hosts, how test accounts are provided) · ideal journeys · tone and voice · languages (UI and report) · last-reviewed date. If the file is missing or a required section is empty, **stop** and list exactly what is missing. Never guess what the product is supposed to be.
+3. **Read `audit/PENDING.md`** and your own previous report, if there is one. If `PENDING.md` does not exist, create it with exactly this content:
+
+   ```markdown
+   # Pending items
+
+   Append-only. The current status of an item is its last row.
+
+   | ID | Status | Date | Sev | Effort | Agent | Title | Where | Ref |
+   |---|---|---|---|---|---|---|---|---|
+   ```
+4. **Declare your input mode** in the report header: **A** live browser · **B** screenshots + pasted HTML · **C** repository code. In modes B and C, claims about how something looks or behaves at runtime are capped at `[Likely]`; a literal fact read from source or pasted text (a string, an attribute, a CSS value) may be `[Certain]`, and a claim in mode C that implies runtime behaviour is marked "derived, not observed".
+5. **Check the map.** Unless you are Anaximander, read `audit/map/`. If it is missing, stop and ask for Anaximander to run first. Proceed without it only if the user explicitly says so; then list what you audit from your own input (pages, files, screenshots), write `Map: none` in the header, and say that your coverage depends on that list.
+6. **Check the dates.** If `PRODUCT.md` was last reviewed more than 90 days ago, or the map is more than 30 days old, say so in the first lines of the report. With no map, skip the map-age check.
 
 ### 2 · Evidence rule
 
@@ -146,10 +155,12 @@ A finding without evidence does not exist. Valid evidence: URL + state + viewpor
 
 ### 3 · Finding format
 
+Three kinds of ID exist and they are independent. **Checklist IDs** (`HEP-C07`) name the checks in your agent file and never change. **Finding IDs** (`HEP-03`) number the findings inside one report. **Pending IDs** (`P-HEP-004`) are persistent across runs and never reused; a finding and its pending row need not share a number.
+
 ```markdown
 ### HEP-03 · Short, specific title
 - **Severity:** S1 · **Confidence:** [Certain] · **Effort:** S
-- **Where:** /pricing · logged out · 375×812
+- **Where:** /pricing · logged out · 375×812   (modes A and B: URL · state · viewport; mode C: `path/to/file:line`)
 - **Evidence:** what you saw, with path, text or value
 - **Why it matters:** the user-facing consequence
 - **Fix:** the concrete change
@@ -174,15 +185,30 @@ A finding without evidence does not exist. Valid evidence: URL + state + viewpor
 - **Order:** (1) header with date, target, commit, scope, input mode, map date and `Argos contract: 1.0` · (2) the top 3 problems · (3) checklist table · (4) findings · (5) agent-specific sections · (6) delta since your last report · (7) what I could not verify · (8) looks fine, but may hide problems · (9) pending items added.
 - **Checklist table:** every checklist item of your agent file appears exactly once as `PASS`, `FAIL (→ finding ID)`, `N/A (reason)` or `UNVERIFIED (reason)`. Skipping an item is a defect in your report.
 - **Delta:** if you have a previous report, list what is fixed, still open, new and regressed.
-- **Handoffs:** if you notice something outside your scope, add one line naming the agent who owns it. Do not write a full finding for it.
+- **Handoffs:** if you notice something outside your scope, add one line `→ <Agent>: <what you noticed and where>` naming the owner from the table below. Do not write a full finding for it.
+
+| Topic | Owner |
+|---|---|
+| Routes, screens, coverage, broken links, orphan pages | Anaximander |
+| Controls, forms (visual), modals, icons, component states | Hephaestus |
+| Layout, spacing, text alignment, cross-screen visual consistency | Daedalus |
+| Claims, prices, naming, wording, languages and locale formats | Harmonia |
+| Journeys, navigation, cancellation path, dead ends | Theseus |
+| Accessibility (WCAG) | Iris |
+| Speed and page weight | Atalanta |
+| Bad input, validation, interrupted flows | Eris |
+| Passive security, privacy, consent | Cerberus |
+| Offer clarity, trust, signup and checkout friction | Peitho |
+| Feature, pricing and positioning ideas | Metis |
+| Duplicates, priorities, stale items | Mnemosyne |
 
 ### 5 · Pending items
 
 - **File:** `audit/PENDING.md`, a Markdown table. It is **append-only**: add rows at the end; never edit, reorder or delete a row, not even your own.
-- **Columns:** `ID | Status | Date | Sev | Effort | Agent | Title | Where | Ref`.
+- **Columns:** `ID | Status | Date | Sev | Effort | Agent | Title | Where | Ref`. A new row has `Status` `OPEN`. `Date` is `YYYY-MM-DD`. `Agent` is your lowercase name (`hephaestus`). `Where` is written as in the finding. `Ref` is the report path relative to `audit/` plus the finding anchor (`reports/2026-11-24_hephaestus.md#HEP-01`); for a status change it holds the evidence or the surviving ID.
 - **ID:** `P-<CODE>-<NNN>`, where `CODE` is your three-letter code and `NNN` continues *your own* highest number. Agents only count their own IDs, so they can run in parallel without collisions.
-- **No duplicates:** before adding, search the file for the same problem (same `Where`, similar `Title`). If it is open, do not add a row; write `Already tracked: P-…` in your finding.
-- **Cap:** at most 10 new rows per run, highest severity first. The rest stay in the report.
+- **No duplicates:** before adding, search the file for the same problem: the same `Where` (file or screen) and the same kind of problem, comparing titles by meaning, not exact words. If it is open, do not add a row; write `Already tracked: P-…` in your finding.
+- **Cap:** at most 10 new rows per run, highest severity first; ties go to the higher confidence, then the lower effort. The rest stay in the report.
 - **Status changes** are new rows with the same ID: `RESOLVED`, `WONTFIX`, `REOPENED`, `DUPLICATE` (surviving ID in `Ref`), `STALE`. The current status of an item is its **last** row. Add `RESOLVED` only with evidence in `Ref`: a check you made yourself in this run or, for Mnemosyne, a later agent report that shows the fix.
 - **Titles** stand alone, stay under 80 characters and contain no private data.
 

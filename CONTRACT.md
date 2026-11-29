@@ -63,6 +63,8 @@ Every agent works in any of these and states which one it used.
 | **B** | Screenshots plus pasted HTML or text | `[Likely]` for visual and runtime claims |
 | **C** | Repository code (routes, components, styles, config) | `[Likely]`, and anything derived from code is marked "derived, not observed" |
 
+A literal fact read from source or pasted text (a string, an attribute, a CSS value) may be `[Certain]` in any mode. What is capped is a claim about how something looks or behaves at runtime.
+
 ## 5 · Run order
 
 ```mermaid
@@ -89,6 +91,25 @@ flowchart LR
 | Delta | Compared with the agent's previous report: fixed, still open, new, regressed |
 | Handoffs | A line naming the owning agent for anything noticed outside scope |
 
+### Who owns what (for handoffs)
+
+An agent that notices something outside its scope writes one line, `→ <Agent>: <what and where>`, and does not write a full finding.
+
+| Topic | Owner |
+|---|---|
+| Routes, screens, coverage, broken links, orphan pages | Anaximander |
+| Controls, forms (visual), modals, icons, component states | Hephaestus |
+| Layout, spacing, text alignment, cross-screen visual consistency | Daedalus |
+| Claims, prices, naming, wording, languages and locale formats | Harmonia |
+| Journeys, navigation, cancellation path, dead ends | Theseus |
+| Accessibility (WCAG) | Iris |
+| Speed and page weight | Atalanta |
+| Bad input, validation, interrupted flows | Eris |
+| Passive security, privacy, consent | Cerberus |
+| Offer clarity, trust, signup and checkout friction | Peitho |
+| Feature, pricing and positioning ideas | Metis |
+| Duplicates, priorities, stale items | Mnemosyne |
+
 ## 7 · Findings
 
 ```markdown
@@ -100,6 +121,10 @@ flowchart LR
 - **Fix:** the concrete change
 - **Tracked as:** P-HEP-004
 ```
+
+**Three kinds of ID, independent of each other.** Checklist IDs (`HEP-C07`) name the checks in an agent file and never change. Finding IDs (`HEP-03`) number the findings inside one report. Pending IDs (`P-HEP-004`) are persistent across runs and never reused; a finding and its pending row need not share a number.
+
+**`Where` format.** Modes A and B: URL · state · viewport. Mode C: `path/to/file:line`.
 
 **Evidence rule.** A finding without evidence does not exist. Valid evidence is a URL with state and viewport, a screenshot path, verbatim text, a file path with line, or a measured value with tool and conditions.
 
@@ -141,9 +166,11 @@ One shared Markdown table that every agent appends to. See [`examples/PENDING.ex
 |---|---|
 | **Append-only** | Add rows at the end. Never edit, reorder or delete any row, not even your own. |
 | **ID** | `P-<CODE>-<NNN>`. `CODE` is the agent's three-letter code; `NNN` continues that agent's own highest number. No collisions, even when agents run in parallel. |
+| **Row fields** | A new row has `Status` `OPEN`. `Date` is `YYYY-MM-DD`. `Agent` is the lowercase agent name (`hephaestus`). `Where` is written as in the finding. `Ref` is the report path relative to `audit/` plus the finding anchor (`reports/2026-11-24_hephaestus.md#HEP-01`); for a status change it holds the evidence or the surviving ID. |
+| **Header** | If the file does not exist, the agent creates it with the title, the line "Append-only. The current status of an item is its last row." and the column row. |
 | **Codes** | `ANX` `HEP` `DAE` `HAR` `THE` `IRI` `ATA` `ERI` `CER` `PEI` `MET` `MNE` |
-| **No duplicates** | Search for the same problem before adding. If it is open, reference its ID in the finding instead of adding a row. |
-| **Cap** | At most 10 new rows per agent per run, highest severity first. The rest stay in the report. |
+| **No duplicates** | Search for the same problem before adding: the same `Where` and the same kind of problem, comparing titles by meaning. If it is open, reference its ID in the finding instead of adding a row. |
+| **Cap** | At most 10 new rows per agent per run, highest severity first; ties go to the higher confidence, then the lower effort. The rest stay in the report. |
 | **Status** | `OPEN` · `RESOLVED` · `WONTFIX` · `REOPENED` · `DUPLICATE` · `STALE`. A status change is a new row with the same ID. The **last** row for an ID is its current status. |
 | **Closing an item** | `RESOLVED` needs evidence in `Ref`: the agent's own check in that run or, for Mnemosyne, a later report showing the fix. |
 | **Ideas** | Metis rows have `Sev` set to `-` and a title starting `[IDEA]`. |
