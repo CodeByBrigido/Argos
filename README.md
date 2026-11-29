@@ -12,6 +12,7 @@
 [![Works with](https://img.shields.io/badge/works%20with-any%20AI-3B82F6?style=for-the-badge)](#-works-with-any-ai)
 [![WCAG](https://img.shields.io/badge/WCAG-2.2%20AA-4338CA?style=for-the-badge)](agents/06-accessibility-iris.md)
 [![Contract](https://img.shields.io/badge/contract-v1.0-1F2A5C?style=for-the-badge)](CONTRACT.md)
+[![Version](https://img.shields.io/badge/release-v1.0.0-8B5CF6?style=for-the-badge)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-2EA043?style=for-the-badge)](LICENSE)
 [![Checks](https://github.com/CodeByBrigido/Argos/actions/workflows/check.yml/badge.svg)](https://github.com/CodeByBrigido/Argos/actions/workflows/check.yml)
 
@@ -36,24 +37,28 @@ In Greek myth, Argus Panoptes was the giant with a hundred eyes, never fully asl
 
 ## ⚡ Quick start
 
-**1. Put Argos next to your project.**
+**1. Get Argos and install it into your project.** One command copies the agents into `.argos/` inside your project, so any AI that opens the project can find them. Python 3 is the only requirement; it works on Windows, macOS and Linux.
 
 ```bash
 git clone https://github.com/CodeByBrigido/Argos.git
+python Argos/scripts/argos.py install ./my-project
 ```
 
-**2. Describe your product.** Copy [`examples/PRODUCT.example.md`](examples/PRODUCT.example.md) to the **root of your project**, rename it `PRODUCT.md` and fill it in. Without it the agents stop, because they have nothing to compare the product against.
+It adds `.argos/` (agents, contract, versions), a managed block in `AGENTS.md` that tells any AI how to run them, one line in `.gitignore` (`audit/private/`) and a blank `PRODUCT.md`. It never touches your code. Add `--dry-run` to see what it would do, or `--also CLAUDE.md GEMINI.md` for tools that read other file names.
+
+**2. Describe your product.** Fill in `PRODUCT.md` at the root of your project. The agents stop while a required section is empty or says `TODO`, because they have nothing to compare the product against. [`examples/PRODUCT.example.md`](examples/PRODUCT.example.md) shows a completed one.
 
 **3. Run the first agent** in any AI that can read files (or paste the file into a chat):
 
 ```text
-Read Argos/agents/01-cartographer-anaximander.md and follow it exactly.
-Target repo: ./my-project
+Read .argos/agents/01-cartographer-anaximander.md and follow it exactly.
 Input mode: A (live browser) at https://staging.example.com
 I will paste test credentials when you ask. Never write them to a file.
 ```
 
 **4. Then run the rest:** agents `02` to `10` in any order (even in parallel), then `11`, then `12`. Open `audit/PRIORITIES.md` in your project: that is your ranked to-do list.
+
+**5. Stay current.** `python Argos/scripts/argos.py status ./my-project` shows each installed agent's version and whether a newer one exists; `update` brings it up to date and never overwrites a file you edited.
 
 > Full walkthrough, prompt templates and troubleshooting: **[USAGE.md](USAGE.md)**.
 
@@ -78,6 +83,8 @@ flowchart LR
 
 ```text
 your-project/
+├── AGENTS.md                      ← managed block: tells any AI where the agents are
+├── .argos/                        ← installed agents, contract and manifest.json (versions)
 ├── PRODUCT.md                     ← you write this; every agent reads it
 └── audit/
     ├── PENDING.md                 ← one shared, append-only to-do list
@@ -96,22 +103,28 @@ Dated reports tell you at a glance how stale an audit is. Mnemosyne flags anythi
 
 Each file holds a plain-language description, responsibilities, skills (each tied to the evidence it produces), method, a fixed checklist, severity calibration, a full list of outputs with a *done when* test, and hard rules.
 
-| # | Agent | Function | What it catches |
-|:-:|---|---|---|
-| 01 | [**Anaximander**](agents/01-cartographer-anaximander.md) | 🗺️ Cartographer | Routes, screens, states and every word on screen; orphan pages, dead ends, broken links |
-| 02 | [**Hephaestus**](agents/02-components-states-hephaestus.md) | 🎨 Components & States Auditor | Buttons, forms, modals, arrows, icons; hover, focus, loading, error, empty and success states |
-| 03 | [**Daedalus**](agents/03-layout-consistency-daedalus.md) | 📐 Layout & Consistency Auditor | Alignment, grid, spacing, text alignment, responsiveness; the same element looking the same everywhere |
-| 04 | [**Harmonia**](agents/04-coherence-copy-harmonia.md) | 📝 Coherence & Copy Auditor | Promise vs. delivery across landing, signup and dashboard; typos, tone, mixed languages, locale formats |
-| 05 | [**Theseus**](agents/05-flow-navigation-theseus.md) | 🧵 Flow & Navigation Walker | End-to-end journeys, menus, back button, loops, redundant steps |
-| 06 | [**Iris**](agents/06-accessibility-iris.md) | ♿ Accessibility Auditor | WCAG 2.2 AA: contrast (computed), keyboard, focus, screen reader, targets |
-| 07 | [**Atalanta**](agents/07-performance-atalanta.md) | ⚡ Performance Auditor | Core Web Vitals, page weight, scripts, images, caching, with every number measured and sourced |
-| 08 | [**Eris**](agents/08-breaker-eris.md) | 💥 Breaker | Odd input, double-clicks, refresh and back mid-flow, expired sessions, flaky networks |
-| 09 | [**Cerberus**](agents/09-security-privacy-cerberus.md) | 🛡️ Security & Privacy Auditor | Passive checks: headers, cookies, exposed data, trackers, consent, privacy policy accuracy |
-| 10 | [**Peitho**](agents/10-trust-conversion-peitho.md) | 🤝 Trust & Conversion Auditor | Offer clarity, pricing, credibility, signup and checkout friction, manipulative patterns |
-| 11 | [**Metis**](agents/11-strategist-metis.md) | 💡 Strategist | 5 to 10 evidence-based ideas: features, monetisation, positioning, each with a cheap test |
-| 12 | [**Mnemosyne**](agents/12-curator-mnemosyne.md) | 🧠 Curator | Duplicates, contradictions, priority ranking, stale items and reports, coverage |
+<!-- ROSTER:START (generated by scripts/check_protocol.py --fix from the agent files; do not edit) -->
+| # | Agent | Function | Version | What it catches |
+|:-:|---|---|:-:|---|
+| 01 | [**Anaximander**](agents/01-cartographer-anaximander.md) | Cartographer | `1.0.0` | Draws the map every other agent depends on: every route, every screen, every state, every word on screen. |
+| 02 | [**Hephaestus**](agents/02-components-states-hephaestus.md) | Components & States Auditor | `1.0.0` | Inspects every button, form, modal, arrow, icon and control, in every state, and says what a user would trip over. |
+| 03 | [**Daedalus**](agents/03-layout-consistency-daedalus.md) | Layout & Consistency Auditor | `1.0.0` | Checks alignment, spacing, grid, text alignment and responsiveness, and makes sure the same element looks the same everywhere. |
+| 04 | [**Harmonia**](agents/04-coherence-copy-harmonia.md) | Coherence & Copy Auditor | `1.0.0` | Makes sure the product says the same thing everywhere, and says it well, in one voice and one language. |
+| 05 | [**Theseus**](agents/05-flow-navigation-theseus.md) | Flow & Navigation Walker | `1.0.0` | Walks every journey from entry to goal, and reports where the path forks wrongly, loops, or ends in a wall. |
+| 06 | [**Iris**](agents/06-accessibility-iris.md) | Accessibility Auditor | `1.0.0` | Checks whether people who use a keyboard, a screen reader, zoom or high contrast can actually use the product (WCAG 2.2, level AA). |
+| 07 | [**Atalanta**](agents/07-performance-atalanta.md) | Performance Auditor | `1.0.0` | Measures how fast the product feels and what makes it slow, and refuses to quote a number she did not measure. |
+| 08 | [**Eris**](agents/08-breaker-eris.md) | Breaker | `1.0.0` | Plays the distracted, impatient and hostile user: pastes strange input, double-clicks, hits back mid-flow, and sees what breaks. |
+| 09 | [**Cerberus**](agents/09-security-privacy-cerberus.md) | Security & Privacy Auditor | `1.0.0` | Guards the gate with passive checks only: what the product exposes, what it collects, and whether it says so honestly. |
+| 10 | [**Peitho**](agents/10-trust-conversion-peitho.md) | Trust & Conversion Auditor | `1.0.0` | Looks at the product as a hesitant stranger would: is it clear, is it credible, and where does the effort become too high? |
+| 11 | [**Metis**](agents/11-strategist-metis.md) | Strategist | `1.0.0` | Turns what the other agents found into ideas worth testing: features, monetisation and positioning, each tied to evidence. |
+| 12 | [**Mnemosyne**](agents/12-curator-mnemosyne.md) | Curator | `1.0.0` | Keeps the memory of the audit honest: removes duplicates, spots contradictions, ranks the work and flags what has gone stale. |
+<!-- ROSTER:END -->
 
 The roster is capped at twelve on purpose. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### 🔖 Versions
+
+Every agent has its own version, shown in its file, in the header of every report it writes (`Agent: Hephaestus 1.0.0`) and in the `Agent` column of `PENDING.md` (`hephaestus@1.0.0`). That way you can tell which version of an agent produced a finding, and Mnemosyne flags reports written by an older version than the one you have installed. Release history: [CHANGELOG.md](CHANGELOG.md). Rules: [CONTRACT.md §12](CONTRACT.md).
 
 ---
 
@@ -183,6 +196,8 @@ Argos/
 ├── README.md
 ├── CONTRACT.md              the single source of truth for every agent
 ├── USAGE.md                 how to run a round, with prompt templates
+├── CHANGELOG.md             release history and every agent's version
+├── VERSION                  the Argos release number
 ├── CONTRIBUTING.md
 ├── SECURITY.md
 ├── LICENSE
@@ -201,8 +216,12 @@ Argos/
 │   ├── 12-curator-mnemosyne.md
 │   ├── _PROTOCOL.md         shared block copied into every agent
 │   └── _TEMPLATE.md         start here to improve or fork an agent
+├── templates/
+│   └── PRODUCT.template.md  blank PRODUCT.md for your project
 ├── examples/                fictional product, in English
-├── scripts/check_protocol.py
+├── scripts/
+│   ├── argos.py             install, update and status for your projects
+│   └── check_protocol.py    keeps the agents in sync and the repo clean
 └── assets/banner.svg
 ```
 

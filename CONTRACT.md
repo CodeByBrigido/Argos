@@ -14,6 +14,8 @@
 ## 2 · What appears in the target repo
 
 ```text
+AGENTS.md                          managed block that points any AI to .argos/ (written by scripts/argos.py)
+.argos/                            installed copy of the agents, with manifest.json (written by scripts/argos.py; read-only for agents)
 PRODUCT.md                         written by the owner; read by every agent
 audit/
 ├── PENDING.md                     shared, append-only list of everything to do
@@ -33,7 +35,7 @@ If the target repo is public, everything in `audit/` is public, except `audit/pr
 
 ## 3 · `PRODUCT.md`
 
-The agents have nothing to compare the product against without it, so they stop when it is missing. See [`examples/PRODUCT.example.md`](examples/PRODUCT.example.md).
+The agents have nothing to compare the product against without it, so they stop when it is missing. A required section that is empty or contains only `TODO` counts as missing, and a file that still carries the "EXAMPLE ONLY" notice is treated as the example, not as the product. A completed example is in [`examples/PRODUCT.example.md`](examples/PRODUCT.example.md); a blank template is in [`templates/PRODUCT.template.md`](templates/PRODUCT.template.md).
 
 | Section | Required | Used by |
 |---|---|---|
@@ -85,7 +87,7 @@ flowchart LR
 |---|---|
 | Path | `audit/reports/YYYY-MM-DD_<agent>.md`; add `-2` for a second run the same day. Cerberus uses `audit/private/`. |
 | Language | The report language in `PRODUCT.md`; English if unset |
-| Header | Date · target · commit · scope · input mode · map date · `Argos contract: 1.0` |
+| Header | Date · target · commit · scope · input mode · map date · `Agent: <Name> <version>` · `Argos contract: 1.0` |
 | Order | Header · top 3 problems · checklist table · findings · agent-specific sections · delta since last report · what I could not verify · looks fine, but may hide problems · pending items added |
 | Checklist | Every item in the agent's checklist appears once, as `PASS`, `FAIL (→ finding ID)`, `N/A (reason)` or `UNVERIFIED (reason)` |
 | Delta | Compared with the agent's previous report: fixed, still open, new, regressed |
@@ -166,7 +168,7 @@ One shared Markdown table that every agent appends to. See [`examples/PENDING.ex
 |---|---|
 | **Append-only** | Add rows at the end. Never edit, reorder or delete any row, not even your own. |
 | **ID** | `P-<CODE>-<NNN>`. `CODE` is the agent's three-letter code; `NNN` continues that agent's own highest number. No collisions, even when agents run in parallel. |
-| **Row fields** | A new row has `Status` `OPEN`. `Date` is `YYYY-MM-DD`. `Agent` is the lowercase agent name (`hephaestus`). `Where` is written as in the finding. `Ref` is the report path relative to `audit/` plus the finding anchor (`reports/2026-11-24_hephaestus.md#HEP-01`); for a status change it holds the evidence or the surviving ID. |
+| **Row fields** | A new row has `Status` `OPEN`. `Date` is `YYYY-MM-DD`. `Agent` is the lowercase agent name and version (`hephaestus@1.0.0`). `Where` is written as in the finding. `Ref` is the report path relative to `audit/` plus the finding ID after a `#` (`reports/2026-11-24_hephaestus.md#HEP-01`; it need not match a Markdown heading slug); for a status change it holds the evidence or the surviving ID. |
 | **Header** | If the file does not exist, the agent creates it with the title, the line "Append-only. The current status of an item is its last row." and the column row. |
 | **Codes** | `ANX` `HEP` `DAE` `HAR` `THE` `IRI` `ATA` `ERI` `CER` `PEI` `MET` `MNE` |
 | **No duplicates** | Search for the same problem before adding: the same `Where` and the same kind of problem, comparing titles by meaning. If it is open, reference its ID in the finding instead of adding a row. |
@@ -191,3 +193,29 @@ Cerberus writes to `audit/private/`. Its rows in `PENDING.md` carry a redacted t
 ## 11 · Changing the contract
 
 The contract is versioned. A change that alters report structure, IDs or file locations raises the major version, and the new version goes into every agent's protocol block (`python scripts/check_protocol.py --fix`). Reports carry the version they were written under, so older reports stay interpretable.
+
+## 12 · Versioning
+
+Three version numbers exist, and each answers a different question.
+
+| Version | Where it lives | What it tells you |
+|---|---|---|
+| **Contract** (`1.0`) | Top of this file and every report header | Which report and pending-file format applies |
+| **Argos release** (`1.0.0`) | `VERSION`, `CHANGELOG.md`, git tags `vX.Y.Z`, `.argos/manifest.json` | Which snapshot of the whole project you installed |
+| **Agent** (`1.0.0` each) | The `Version` row at the top of each agent file | Which version of that agent produced a report or a pending row |
+
+**Where the agent version is shown:** the agent file · the report header (`Agent: Hephaestus 1.0.0`) · the `Agent` column of `PENDING.md` (`hephaestus@1.0.0`) · the coverage table in `PRIORITIES.md` · the `AGENTS.md` block and `status` output of the installer.
+
+**Agent version rules (semantic versioning).**
+
+| Change | Bump | Examples |
+|---|---|---|
+| A checklist ID, output path or report section is removed or renamed | **Major** | Reports from different majors are not directly comparable |
+| A checklist item, skill, section or output is added | **Minor** | Older reports remain valid |
+| Wording, examples or clarifications | **Patch** | No change in behaviour |
+
+A change to the shared protocol (`agents/_PROTOCOL.md`) lands in all twelve files, so it raises every agent by at least a patch, and by a minor if it adds a requirement.
+
+**Argos release rules.** Major when the contract's major version changes; minor when any agent gets a minor or major change; patch otherwise. Every release has a `CHANGELOG.md` section that lists each agent whose version changed, and a git tag.
+
+**Tracing.** Because every report and pending row carries the agent version and the date, Mnemosyne can flag reports written by an older version than the one installed, and you can tell whether a finding predates a checklist improvement.

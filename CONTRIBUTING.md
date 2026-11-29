@@ -31,7 +31,8 @@ Twelve agents is a design decision, not a milestone. Too many auditors produce o
    ```
 
 5. If you change the protocol in a way that alters report structure, IDs or file locations, update [`CONTRACT.md`](CONTRACT.md) and raise its version.
-6. Run `python scripts/check_protocol.py` before you open a pull request.
+6. **Bump the version.** Raise the agent's `Version` row (major: a checklist ID, output or report section removed or renamed; minor: something added; patch: wording), add a row for it in the new `CHANGELOG.md` section, and update `VERSION` if this is a release. A protocol change raises every agent. Details: [CONTRACT.md §12](CONTRACT.md).
+7. Run `python scripts/check_protocol.py --fix` and then `python scripts/check_protocol.py` before you open a pull request.
 
 ## Principles to preserve
 

@@ -4,6 +4,7 @@
 
 | | |
 |---|---|
+| **Version** | `1.0.0` · [changelog](../CHANGELOG.md) |
 | **Code** | `XXX` |
 | **Runs** | When in the sequence, and whether it can run in parallel |
 | **Reads** | Files and inputs it depends on |

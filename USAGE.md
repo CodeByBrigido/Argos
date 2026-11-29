@@ -4,22 +4,48 @@ A step-by-step guide to running an audit round on your own project. For the rule
 
 ## 1 · Prepare the project you want audited
 
-1. Copy [`examples/PRODUCT.example.md`](examples/PRODUCT.example.md) to the **root of your project** and rename it `PRODUCT.md`.
+1. Run the installer (section 2). It creates a blank `PRODUCT.md` at the root of your project if there is none; [`examples/PRODUCT.example.md`](examples/PRODUCT.example.md) shows a completed one.
 2. Fill in every required section: product, personas with goals, environments, ideal journeys, tone, languages, last-reviewed date. The glossary, pricing and jurisdiction sections make Harmonia, Peitho and Cerberus much sharper.
 3. Decide how test accounts will be provided. Write *how*, never *what*. Credentials are given to the AI during the run and never saved.
 4. List only hosts you own or are authorised to audit.
 
 > **Why this matters:** the agents judge the product against `PRODUCT.md`. If it says nothing about tone, Harmonia cannot judge tone. If it lists no personas, Theseus has nobody to walk.
 
-## 2 · Choose how Argos sits next to your project
+## 2 · Install Argos into your project
 
-| Option | How | When it fits |
-|---|---|---|
-| **Sibling clone** *(recommended)* | `git clone https://github.com/CodeByBrigido/Argos.git` next to your project | Cleanest: nothing from Argos enters your repo |
-| **Copy the agents** | Copy the `agents/` folder into your project | You want the agents versioned with the project |
-| **Git submodule** | `git submodule add https://github.com/CodeByBrigido/Argos.git tools/argos` | You want to pin an Argos version and update on purpose |
+An AI session opened in your project sees only that project. So the agents live **inside** it, in `.argos/`, and a short managed block in `AGENTS.md` tells any AI where they are.
+
+```bash
+git clone https://github.com/CodeByBrigido/Argos.git          # once, anywhere
+python Argos/scripts/argos.py install ./my-project            # per project
+```
+
+| Command | What it does |
+|---|---|
+| `install <project>` | Copies the agents, `CONTRACT.md`, `CHANGELOG.md`, examples and templates into `.argos/`; writes `.argos/manifest.json` (Argos version, dates, per-agent versions, file hashes); adds the block to `AGENTS.md`; adds `audit/private/` to `.gitignore`; creates a blank `PRODUCT.md` if there is none |
+| `update <project>` | Brings the installed copy to the current Argos. A file you edited inside `.argos/` is **kept** and reported as skipped; `--force` overwrites it |
+| `status <project>` | Shows Argos installed vs available, each agent's version (installed vs available), and which files you modified |
+
+Useful options: `--dry-run` (show, write nothing) · `--also CLAUDE.md GEMINI.md` (add the same block to the files other tools read) · `--no-product` (skip the blank `PRODUCT.md`).
+
+**What it never does:** edit your code, write outside the five places above, or install into the Argos repository itself.
+
+| Alternative | When it fits |
+|---|---|
+| Copy the `agents/` folder by hand | You cannot run Python. You lose `status` and `update`, so versions can drift unnoticed |
+| Sibling clone, no install | A one-off audit where you point the AI at `Argos/agents/...` yourself. Works only if the AI can see both folders |
 
 In every case the **output goes into your project's `audit/` folder**, never into Argos.
+
+### Keeping it current
+
+```bash
+python Argos/scripts/argos.py status ./my-project     # what is outdated?
+git -C Argos pull                                      # get the latest Argos
+python Argos/scripts/argos.py update ./my-project     # bring the project up to date
+```
+
+Commit `.argos/` and `AGENTS.md` with your project so the exact agent versions that produced an audit are in its history.
 
 ## 3 · Run a round
 
@@ -35,13 +61,13 @@ In every case the **output goes into your project's `audit/` folder**, never int
 ```text
 You are running one Argos audit agent.
 
-Agent file:   Argos/agents/06-accessibility-iris.md   (read it fully and follow it exactly)
-Contract:     Argos/CONTRACT.md
+Agent file:   .argos/agents/06-accessibility-iris.md   (read it fully and follow it exactly)
+Contract:     .argos/CONTRACT.md
 Target repo:  ./my-project
 Input mode:   A (live browser) at https://staging.example.com      [or B, or C: delete what does not apply]
 Credentials:  I will paste test credentials when you ask. Never write them to any file.
 
-Write only inside ./my-project/audit/. Do not edit product code. Do not write to the Argos repo.
+Write only inside ./my-project/audit/. Do not edit product code. Do not edit anything inside .argos/.
 When you finish, tell me the path of your report and the IDs you added to PENDING.md.
 ```
 
@@ -69,7 +95,7 @@ If your tool can run sub-agents, a single instruction is enough:
 ```text
 Run an Argos round on ./my-project in mode A. Run agent 01 first. When it finishes,
 run agents 02 to 10 in parallel, then 11, then 12. Each agent follows its own file in
-Argos/agents/. Report the path of audit/PRIORITIES.md when done.
+.argos/agents/. Report the path of audit/PRIORITIES.md when done.
 ```
 
 ## 4 · Read the results
@@ -105,7 +131,9 @@ Everything in `audit/` becomes public. Before the first push:
 
 | Symptom | Likely cause | What to do |
 |---|---|---|
-| The agent stops and lists missing items | `PRODUCT.md` is missing or a required section is empty | Fill in what it lists |
+| The agent stops and lists missing items | `PRODUCT.md` is missing, or a required section is empty or only says `TODO` | Fill in what it lists |
+| An AI does not find the agents | It did not read `AGENTS.md` | Tell it: "read `.argos/agents/<file>.md` and follow it", or re-run `install --also CLAUDE.md` for tools that read another file name |
+| A report was written by an old agent version | The project was audited before an update | `status` shows the installed versions; re-run the agent after `update`. Mnemosyne marks such reports with 🔄 |
 | The agent asks for Anaximander first | There is no `audit/map/` | Run `01` first, or tell the agent to proceed without a map and accept lower confidence |
 | Findings feel generic | `PRODUCT.md` is vague | Add personas, glossary, tone and concrete journeys |
 | Many `UNVERIFIED` rows | Input mode B or C, or no test account | Move to mode A, or provide the missing input |
@@ -117,8 +145,10 @@ Everything in `audit/` becomes public. Before the first push:
 ## 8 · Keeping Argos healthy (maintainers)
 
 ```bash
-python scripts/check_protocol.py          # verify agents are in sync, roster within cap, no personal data
-python scripts/check_protocol.py --fix    # copy agents/_PROTOCOL.md into every agent file
+python scripts/check_protocol.py          # protocol in sync, roster within cap, versions and changelog consistent, no personal data
+python scripts/check_protocol.py --fix    # copy agents/_PROTOCOL.md into every agent and regenerate the README roster
 ```
+
+When you change an agent: bump its `Version` row, add its row to the new section of `CHANGELOG.md`, and update `VERSION` for a release. The rules are in [CONTRACT.md §12](CONTRACT.md).
 
 The same check runs on every push and pull request.

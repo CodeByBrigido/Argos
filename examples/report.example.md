@@ -13,6 +13,7 @@
 | **Scope** | Landing, pricing, cart drawer, checkout · logged out and customer account |
 | **Input mode** | A (live browser) |
 | **Map date** | 2026-11-24 |
+| **Agent** | Hephaestus 1.0.0 |
 | **Argos contract** | 1.0 |
 
 ## Top 3 problems

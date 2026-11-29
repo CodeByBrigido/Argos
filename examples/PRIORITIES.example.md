@@ -60,25 +60,25 @@ Details are in `audit/private/` and are not shown here.
 
 ## 🧭 Coverage
 
-| Agent | Last report | Age | Status |
-|---|---|---|---|
-| Anaximander | 2026-11-24 | 1 day | 🟢 |
-| Hephaestus | 2026-11-24 | 1 day | 🟢 |
-| Daedalus | 2026-11-24 | 1 day | 🟢 |
-| Harmonia | 2026-11-24 | 1 day | 🟢 |
-| Theseus | 2026-11-24 | 1 day | 🟢 |
-| Iris | 2026-11-24 | 1 day | 🟢 |
-| Atalanta | 2026-09-30 | 56 days | 🟡 |
-| Eris | 2026-11-24 | 1 day | 🟢 |
-| Cerberus | 2026-11-24 | 1 day | 🟢 |
-| Peitho | 2026-11-24 | 1 day | 🟢 |
-| Metis | 2026-11-24 | 1 day | 🟢 |
-| Mnemosyne | 2026-11-25 | today | 🟢 |
+| Agent | Version used | Last report | Age | Status |
+|---|:---:|---|---|---|
+| Anaximander | 1.0.0 | 2026-11-24 | 1 day | 🟢 |
+| Hephaestus | 1.0.0 | 2026-11-24 | 1 day | 🟢 |
+| Daedalus | 1.0.0 | 2026-11-24 | 1 day | 🟢 |
+| Harmonia | 1.0.0 | 2026-11-24 | 1 day | 🟢 |
+| Theseus | 1.0.0 | 2026-11-24 | 1 day | 🟢 |
+| Iris | 1.0.0 | 2026-11-24 | 1 day | 🟢 |
+| Atalanta | 0.9.0 | 2026-09-30 | 56 days | 🟡 🔄 |
+| Eris | 1.0.0 | 2026-11-24 | 1 day | 🟢 |
+| Cerberus | 1.0.0 | 2026-11-24 | 1 day | 🟢 |
+| Peitho | 1.0.0 | 2026-11-24 | 1 day | 🟢 |
+| Metis | 1.0.0 | 2026-11-24 | 1 day | 🟢 |
+| Mnemosyne | 1.0.0 | 2026-11-25 | today | 🟢 |
 
 ## 🧑‍⚖️ Decisions needed from the owner
 
 1. Which free-delivery threshold is correct (see Contradictions)?
-2. Atalanta's last report is 56 days old. Re-run it before the next release?
+2. Atalanta's last report is 56 days old and was written by version 0.9.0; version 1.0.0 is installed (🔄). Re-run it before the next release?
 
 ---
 

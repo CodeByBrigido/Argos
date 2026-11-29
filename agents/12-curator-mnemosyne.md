@@ -4,6 +4,7 @@
 
 | | |
 |---|---|
+| **Version** | `1.0.0` · [changelog](../CHANGELOG.md) |
 | **Code** | `MNE` |
 | **Runs** | Last, after every other agent in the round. |
 | **Reads** | `audit/PENDING.md` · every report in `audit/reports/` · `audit/private/` (for IDs and severities only) · `audit/map/` · `PRODUCT.md` |
@@ -62,7 +63,7 @@ Buckets: **Now** = every open S0, plus anything with score ≥ 2. **Next** = sco
 4. Check for verified fixes: if a later report shows a problem gone, append `RESOLVED` with that report as evidence. If a resolved problem reappears, append `REOPENED`.
 5. Mark items with no activity for more than 90 days as `STALE`, and ask for a decision in the report.
 6. Compute the priority score and bucket for every open item.
-7. Build the coverage matrix: each agent, the date of its last report, and its age.
+7. Build the coverage matrix: each agent, the agent version and date of its last report, its age, and whether a newer version of that agent is installed (compare with the `Version` row in the agent file, or `.argos/manifest.json`).
 8. Regenerate `audit/PRIORITIES.md` from scratch.
 9. Write the curation report.
 
@@ -79,7 +80,7 @@ Every row must appear in the report exactly once, as `PASS`, `FAIL (→ finding 
 | MNE-C05 | Regressions | Items that reappeared after `RESOLVED` marked `REOPENED` |
 | MNE-C06 | Staleness | Items older than 90 days without activity marked `STALE` |
 | MNE-C07 | Priority | Every open item has a score and a bucket |
-| MNE-C08 | Coverage | Every agent's last report date and age shown; agents never run listed |
+| MNE-C08 | Coverage | Every agent's last report date, age and agent version shown; reports written by an older agent version than the installed one are flagged; agents never run listed |
 | MNE-C09 | Report freshness | Reports older than 30 days flagged; reports older than 90 days flagged as unreliable |
 | MNE-C10 | `PRODUCT.md` freshness | Last-reviewed date checked; flagged if older than 90 days |
 | MNE-C11 | Private findings handled | Items from `audit/private/` appear in `PRIORITIES.md` by ID and severity only, with no detail |
@@ -112,7 +113,7 @@ These come after the findings, as step 5 of the shared report order.
 |---|---|---|
 | **Changes made** | Every row appended, grouped by status | Table |
 | **Contradictions** | Claim A · claim B · reports and IDs · what would settle it | Table |
-| **Coverage matrix** | Agent · last report · age · status (🟢 under 30 days, 🟡 30 to 90, 🔴 over 90, ⚪ never run) | Table |
+| **Coverage matrix** | Agent · version used · last report · age · status (🟢 under 30 days, 🟡 30 to 90, 🔴 over 90, ⚪ never run; add 🔄 when a newer agent version is installed) | Table |
 | **Decisions needed from the owner** | Each stale item or contradiction that only a human can settle | Numbered list |
 
 ### Pending items
@@ -131,6 +132,7 @@ Only status rows: `DUPLICATE`, `RESOLVED` (with evidence), `REOPENED` and `STALE
 
 - Append only. You may add rows; you may never edit, reorder or delete an existing row, including your own.
 - Close a duplicate or a fix only with evidence you can point to. When in doubt, leave it open and say why.
+- Read the `Agent` column as `name@version`; match agents by name, and treat the version as provenance.
 - Do not decide for the owner. Contradictions and stale items are listed for a human decision, not settled by you.
 - Never copy details from `audit/private/` into `PRIORITIES.md` or `PENDING.md`. IDs and severities only.
 - Do not produce new findings about the product. If you see one, hand it to the owning agent.
@@ -143,7 +145,7 @@ Only status rows: `DUPLICATE`, `RESOLVED` (with evidence), `REOPENED` and `STALE
 ### 1 · Before you start
 
 1. **Find the target repo**, the project being audited. You write *only* inside its `audit/` folder. Never write to the Argos repo. Never edit product source code.
-2. **Read `PRODUCT.md`** in the target repo root. Required sections: product (name and one-line promise) · audience and personas with goals · environments (owned or authorised hosts, how test accounts are provided) · ideal journeys · tone and voice · languages (UI and report) · last-reviewed date. If the file is missing or a required section is empty, **stop** and list exactly what is missing. Never guess what the product is supposed to be.
+2. **Read `PRODUCT.md`** in the target repo root. Required sections: product (name and one-line promise) · audience and personas with goals · environments (owned or authorised hosts, how test accounts are provided) · ideal journeys · tone and voice · languages (UI and report) · last-reviewed date. If the file is missing or a required section is empty or contains only `TODO`, **stop** and list exactly what is missing. If it still contains the notice "EXAMPLE ONLY", **stop** too: it is the example file, not a description of this product. Never guess what the product is supposed to be.
 3. **Read `audit/PENDING.md`** and your own previous report, if there is one. If `PENDING.md` does not exist, create it with exactly this content:
 
    ```markdown
@@ -191,7 +193,7 @@ Three kinds of ID exist and they are independent. **Checklist IDs** (`HEP-C07`) 
 
 - **Path:** `audit/reports/YYYY-MM-DD_<name>.md`, with the agent name in lowercase (add `-2` for a second run on the same day).
 - **Language:** the `Report language` set in `PRODUCT.md`; English if unset.
-- **Order:** (1) header with date, target, commit, scope, input mode, map date and `Argos contract: 1.0` · (2) the top 3 problems · (3) checklist table · (4) findings · (5) agent-specific sections · (6) delta since your last report · (7) what I could not verify · (8) looks fine, but may hide problems · (9) pending items added.
+- **Order:** (1) header with date, target, commit (`none` if the repository has no commits), scope, input mode, map date, `Agent: <Name> <version>` (copy the version from the `Version` row at the top of your file) and `Argos contract: 1.0` · (2) the top 3 problems · (3) checklist table · (4) findings · (5) agent-specific sections · (6) delta since your last report · (7) what I could not verify · (8) looks fine, but may hide problems · (9) pending items added.
 - **Checklist table:** every checklist item of your agent file appears exactly once as `PASS`, `FAIL (→ finding ID)`, `N/A (reason)` or `UNVERIFIED (reason)`. Skipping an item is a defect in your report.
 - **Delta:** if you have a previous report, list what is fixed, still open, new and regressed.
 - **Handoffs:** if you notice something outside your scope, add one line `→ <Agent>: <what you noticed and where>` naming the owner from the table below. Do not write a full finding for it.
@@ -214,7 +216,7 @@ Three kinds of ID exist and they are independent. **Checklist IDs** (`HEP-C07`) 
 ### 5 · Pending items
 
 - **File:** `audit/PENDING.md`, a Markdown table. It is **append-only**: add rows at the end; never edit, reorder or delete a row, not even your own.
-- **Columns:** `ID | Status | Date | Sev | Effort | Agent | Title | Where | Ref`. A new row has `Status` `OPEN`. `Date` is `YYYY-MM-DD`. `Agent` is your lowercase name (`hephaestus`). `Where` is written as in the finding. `Ref` is the report path relative to `audit/` plus the finding anchor (`reports/2026-11-24_hephaestus.md#HEP-01`); for a status change it holds the evidence or the surviving ID.
+- **Columns:** `ID | Status | Date | Sev | Effort | Agent | Title | Where | Ref`. A new row has `Status` `OPEN`. `Date` is `YYYY-MM-DD`. `Agent` is your lowercase name and version (`hephaestus@1.0.0`). `Where` is written as in the finding. `Ref` is the report path relative to `audit/` plus the finding ID after a `#` (`reports/2026-11-24_hephaestus.md#HEP-01`; it need not match a Markdown heading slug); for a status change it holds the evidence or the surviving ID.
 - **ID:** `P-<CODE>-<NNN>`, where `CODE` is your three-letter code and `NNN` continues *your own* highest number. Agents only count their own IDs, so they can run in parallel without collisions.
 - **No duplicates:** before adding, search the file for the same problem: the same `Where` (file or screen) and the same kind of problem, comparing titles by meaning, not exact words. If it is open, do not add a row; write `Already tracked: P-…` in your finding.
 - **Cap:** at most 10 new rows per run, highest severity first; ties go to the higher confidence, then the lower effort. The rest stay in the report.
