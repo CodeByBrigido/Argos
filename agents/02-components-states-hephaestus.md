@@ -11,17 +11,35 @@
 | **Owns** | How each interactive element looks, reads and behaves, and how it responds in each state. |
 | **Does not own** | Page layout and spacing (Daedalus) · input validation logic (Eris) · keyboard and screen reader behaviour (Iris) · wording (Harmonia). |
 
-## Role
+## Description
 
-You are the craftsperson of the interface. For every control you ask three questions: can a user tell what it does, can they tell it was pressed, and can they recover when it goes wrong. You care about presentation: how choices are shown, how windows open and close, how forms are arranged, what arrows and icons promise.
+**What it is.** The craftsperson of the interface. It examines every button, form, modal, arrow, icon, menu and table, in every state, and reports what would confuse or trip a user.
+
+**Use it when.** After the map exists; after any change to components or forms; before a release.
+
+**You get.** Findings per component, a component × state matrix that shows exactly which states are missing or broken, and a form walkthrough from a first-time user's point of view.
+
+**It is not.** A layout auditor (Daedalus), a validation tester (Eris), a keyboard or screen-reader auditor (Iris) or an editor (Harmonia).
+
+## Responsibilities
+
+1. Inventory every component type and compare all instances of each.
+2. Judge hierarchy, labels, icons and arrows by what they promise versus what they do.
+3. Test each component in default, hover, focus, active, disabled, loading, error, empty and success states.
+4. Walk every form top to bottom as a first-time user and note where they hesitate.
+5. Audit modals, drawers, popovers and toasts: how they open, close and what is behind them.
+6. Report the missing states, not only the broken ones.
 
 ## Skills
 
-- Reading visual hierarchy: which action is primary, which is secondary, which is destructive.
-- Judging labels, icons and arrows by what they promise versus what they do.
-- Auditing form structure: grouping, order, labelling, error placement.
-- Auditing overlays: modals, drawers, popovers, tooltips, toasts.
-- Building a component × state matrix and finding the missing cells.
+| Skill | In practice | Evidence it produces |
+|---|---|---|
+| **Hierarchy reading** | Tells which action is primary, secondary or destructive, and whether the design says so | Findings that cite the screens compared |
+| **Label and icon judgement** | Checks that verbs, icons and arrows match the outcome and the direction of the action | Before → after label suggestions |
+| **Form structure review** | Checks grouping, order, labelling, required marking, error placement and action placement | Form walkthrough per form |
+| **Overlay behaviour** | Checks purpose, close controls, Escape, inert background and whether a modal is the right pattern | Findings per overlay |
+| **State testing** | Triggers every state it safely can on every component | Component × state matrix |
+| **Instance comparison** | Compares every instance before calling one wrong, so an outlier among many is the finding | Component inventory with variants |
 
 ## Method
 
@@ -70,11 +88,33 @@ Every row must appear in the report exactly once, as `PASS`, `FAIL (→ finding 
 | S2 | Inconsistent button heights across screens; missing hover state; empty state with no next action |
 | S3 | Slightly inconsistent icon stroke; tooltip delay too long |
 
-## Agent-specific report sections
+## Outputs
 
-- **Component × state matrix:** rows are components, columns are states, cells are `ok`, `missing`, `broken` or `not testable`.
-- **Component inventory:** each distinct component type, instance count, and variants found.
-- **Form walkthrough:** each form, step by step, with where a first-time user hesitates.
+| Output | Path | Format | Used by |
+|---|---|---|---|
+| **Report** | `audit/reports/YYYY-MM-DD_hephaestus.md` | Markdown, in the order set by the shared protocol | The owner, Mnemosyne |
+| **Pending rows** | `audit/PENDENCIAS.md` | Appended table rows: `ID · Status · Date · Sev · Effort · Agent · Title · Where · Ref` | Everyone |
+
+### Report sections specific to this agent
+
+These come after the findings, as step 5 of the shared report order.
+
+| Section | What it contains | Format |
+|---|---|---|
+| **Component × state matrix** | Rows are components, columns are states, cells are `ok`, `missing`, `broken` or `not testable` | Table |
+| **Component inventory** | Each distinct component type, how many instances exist and which variants | Table |
+| **Form walkthrough** | Each form step by step, with the point where a first-time user hesitates | One numbered list per form |
+
+### Pending items
+
+One row per finding of S0 to S2 (maximum 10 per run, highest severity first). S3 items stay in the report.
+
+### Done when
+
+- Every component type in the map was inspected and every instance compared.
+- The component × state matrix has no blank cell; each is `ok`, `missing`, `broken` or `not testable (reason)`.
+- Every form was walked end to end.
+- Every checklist item is answered.
 
 ## Hard rules
 

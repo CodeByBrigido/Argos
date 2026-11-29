@@ -94,7 +94,7 @@ Dated reports tell you at a glance how stale an audit is. Mnemosyne flags anythi
 
 ## 👁️ The 12 agents
 
-Each file holds the agent's role, skills, method, a fixed checklist, severity calibration, report outline and hard rules.
+Each file holds a plain-language description, responsibilities, skills (each tied to the evidence it produces), method, a fixed checklist, severity calibration, a full list of outputs with a *done when* test, and hard rules.
 
 | # | Agent | Function | What it catches |
 |:-:|---|---|---|

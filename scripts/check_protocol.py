@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parent.parent
 AGENTS = ROOT / "agents"
 START, END = "<!-- PROTOCOL:START -->", "<!-- PROTOCOL:END -->"
 MAX_AGENTS = 12
-REQUIRED = ["## Role", "## Skills", "## Method", "## Checklist",
-            "## Severity calibration", "## Agent-specific report sections", "## Hard rules"]
+REQUIRED = ["## Description", "## Responsibilities", "## Skills", "## Method", "## Checklist",
+            "## Severity calibration", "## Outputs", "### Done when", "## Hard rules"]
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 EMAIL_OK = ("noreply", "example.")
 LOCAL_PATH = re.compile(r"(/Users/|/home/(?!claude)|[A-Za-z]:\\Users\\)")

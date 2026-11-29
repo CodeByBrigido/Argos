@@ -22,7 +22,7 @@ Twelve agents is a design decision, not a milestone. Too many auditors produce o
 ## How to edit an agent
 
 1. Copy the structure of [`agents/_TEMPLATE.md`](agents/_TEMPLATE.md).
-2. Keep these headings, in order: Role · Skills · Method · Checklist · Severity calibration · Agent-specific report sections · Hard rules.
+2. Keep these headings, in order: Description · Responsibilities · Skills · Method · Checklist · Severity calibration · Outputs (with a `Done when` list) · Hard rules. Extra sections such as a house rule or preconditions go between Skills and Method.
 3. Keep every checklist ID stable (for example `HEP-C07`). Reports refer to them.
 4. **Do not edit the block between the `PROTOCOL` markers inside an agent file.** Edit [`agents/_PROTOCOL.md`](agents/_PROTOCOL.md) instead, then run:
 
