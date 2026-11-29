@@ -1,0 +1,48 @@
+# Contributing to Argos
+
+Thank you for helping make the agents sharper. A few rules keep the project small and trustworthy.
+
+## The roster is capped at 12
+
+Twelve agents is a design decision, not a milestone. Too many auditors produce overlapping, noisy reports.
+
+- **Improve an existing agent** whenever you can: a better checklist item, a sharper severity example, a clearer method step.
+- **A new agent requires removing or merging one.** Explain in the pull request which responsibility moves where.
+- `scripts/check_protocol.py` fails the build above 12 agents.
+
+## What a good change looks like
+
+| Good | Not good |
+|---|---|
+| A checklist item with a concrete "look for" | A vague item such as "check quality" |
+| A severity example drawn from a real kind of failure | Severity labels without examples |
+| A method step that makes evidence easier to gather | Prompts that ask the AI to "be thorough" |
+| A fix that makes the agent stricter about evidence | A change that lets findings through without evidence |
+
+## How to edit an agent
+
+1. Copy the structure of [`agents/_TEMPLATE.md`](agents/_TEMPLATE.md).
+2. Keep these headings, in order: Role · Skills · Method · Checklist · Severity calibration · Agent-specific report sections · Hard rules.
+3. Keep every checklist ID stable (for example `HEP-C07`). Reports refer to them.
+4. **Do not edit the block between the `PROTOCOL` markers inside an agent file.** Edit [`agents/_PROTOCOL.md`](agents/_PROTOCOL.md) instead, then run:
+
+   ```bash
+   python scripts/check_protocol.py --fix
+   ```
+
+5. If you change the protocol in a way that alters report structure, IDs or file locations, update [`CONTRACT.md`](CONTRACT.md) and raise its version.
+6. Run `python scripts/check_protocol.py` before you open a pull request.
+
+## Principles to preserve
+
+- **Evidence or it didn't happen.** Nothing may weaken the evidence rule.
+- **Append-only pending list.** Nothing may let an agent edit another agent's rows.
+- **Passive security.** Argos performs no exploitation, brute force, credential guessing or load testing. Proposals that add any of these will be declined.
+- **No lock-in.** Agents must stay plain Markdown that any AI can read.
+- **No personal data.** No names of real products, clients, paths, e-mail addresses or credentials in agents or examples. Use a fictional product.
+
+## Pull requests
+
+- One topic per pull request.
+- Say what failure in a real audit prompted the change. A short example is enough.
+- Expect questions about evidence: "how would an agent verify this?" is the usual review comment.

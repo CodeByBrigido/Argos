@@ -1,0 +1,9 @@
+# Argos holds agents only. Audit output belongs in the repo being audited.
+# If an assistant writes here by mistake, git ignores it.
+audit/
+
+# OS and tooling noise
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

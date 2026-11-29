@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-labelledby="t d">
+  <title id="t">Argos</title>
+  <desc id="d">A large eye under an arc of twelve smaller eyes, one for each Argos audit agent.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A0F24"/>
+      <stop offset="1" stop-color="#1B1147"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#6D5BFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#6D5BFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="iris" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7CF5E1"/>
+      <stop offset="0.65" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#4338CA"/>
+    </radialGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#B9C2FF"/>
+    </linearGradient>
+    <g id="eye">
+      <path d="M-46 0 Q0 -34 46 0 Q0 34 -46 0 Z" fill="#0A0F24" stroke="#9FB0FF" stroke-width="3" stroke-linejoin="round"/>
+      <circle r="17" fill="url(#iris)"/>
+      <circle r="7" fill="#05081A"/>
+      <circle cx="-5" cy="-6" r="3.2" fill="#FFFFFF" fill-opacity="0.9"/>
+    </g>
+  </defs>
+
+  <rect width="1280" height="360" fill="url(#bg)"/>
+  <circle cx="235" cy="205" r="200" fill="url(#glow)"/>
+
+  <g>
+    <use href="#eye" transform="translate(77.4 177.2) rotate(-80.0) scale(0.38)"/>
+    <use href="#eye" transform="translate(89.5 138.5) rotate(-65.5) scale(0.38)"/>
+    <use href="#eye" transform="translate(110.8 104.1) rotate(-50.9) scale(0.38)"/>
+    <use href="#eye" transform="translate(140.1 76.2) rotate(-36.4) scale(0.38)"/>
+    <use href="#eye" transform="translate(175.5 56.5) rotate(-21.8) scale(0.38)"/>
+    <use href="#eye" transform="translate(214.7 46.3) rotate(-7.3) scale(0.38)"/>
+    <use href="#eye" transform="translate(255.3 46.3) rotate(7.3) scale(0.38)"/>
+    <use href="#eye" transform="translate(294.5 56.5) rotate(21.8) scale(0.38)"/>
+    <use href="#eye" transform="translate(329.9 76.2) rotate(36.4) scale(0.38)"/>
+    <use href="#eye" transform="translate(359.2 104.1) rotate(50.9) scale(0.38)"/>
+    <use href="#eye" transform="translate(380.5 138.5) rotate(65.5) scale(0.38)"/>
+    <use href="#eye" transform="translate(392.6 177.2) rotate(80.0) scale(0.38)"/>
+  </g>
+
+  <use href="#eye" transform="translate(235 205) scale(2.1)"/>
+
+  <g font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+    <text x="470" y="190" font-size="104" font-weight="800" letter-spacing="14" fill="url(#word)">ARGOS</text>
+    <text x="474" y="238" font-size="26" fill="#C7CEF7">Twelve AI auditors for UI, UX, copy, flow and trust.</text>
+    <g font-size="17" font-weight="600" fill="#9FB0FF">
+      <rect x="474" y="268" width="150" height="34" rx="17" fill="#1F2A5C"/>
+      <text x="549" y="290" text-anchor="middle">12 agents</text>
+      <rect x="638" y="268" width="150" height="34" rx="17" fill="#1F2A5C"/>
+      <text x="713" y="290" text-anchor="middle">any AI</text>
+      <rect x="802" y="268" width="262" height="34" rx="17" fill="#1F2A5C"/>
+      <text x="933" y="290" text-anchor="middle">evidence or it didn't happen</text>
+    </g>
+  </g>
+</svg>
