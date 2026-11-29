@@ -28,7 +28,7 @@ In every case the **output goes into your project's `audit/` folder**, never int
 | 1 | `01` Anaximander | Always first. Produces the map the others read. |
 | 2 | `02` to `10` | Any order, or in parallel. Each writes its own report and its own IDs. |
 | 3 | `11` Metis | Needs the map and three or more fresh reports. |
-| 4 | `12` Mnemosyne | Last. Produces `audit/PRIORIDADES.md`. |
+| 4 | `12` Mnemosyne | Last. Produces `audit/PRIORITIES.md`. |
 
 ### Prompt template (one agent)
 
@@ -42,7 +42,7 @@ Input mode:   A (live browser) at https://staging.example.com      [or B, or C: 
 Credentials:  I will paste test credentials when you ask. Never write them to any file.
 
 Write only inside ./my-project/audit/. Do not edit product code. Do not write to the Argos repo.
-When you finish, tell me the path of your report and the IDs you added to PENDENCIAS.md.
+When you finish, tell me the path of your report and the IDs you added to PENDING.md.
 ```
 
 ### Mode A: live browser
@@ -53,8 +53,8 @@ Use an assistant that can drive a browser. Give it the staging URL, tell it whic
 
 1. Paste the agent file, then your `PRODUCT.md`.
 2. Attach screenshots named `<route-slug>__<state>__<viewport>.png` (for example `pricing__default__375.png`), and paste the HTML or text of the relevant pages.
-3. Ask for the report and the new `PENDENCIAS.md` rows as **separate code blocks**.
-4. Save them yourself as `audit/reports/YYYY-MM-DD_<agent>.md` and append the rows to `audit/PENDENCIAS.md`.
+3. Ask for the report and the new `PENDING.md` rows as **separate code blocks**.
+4. Save them yourself as `audit/reports/YYYY-MM-DD_<agent>.md` and append the rows to `audit/PENDING.md`.
 
 A chat assistant cannot write files in your repo, so you are the file system. That is fine; the formats are plain text.
 
@@ -69,12 +69,12 @@ If your tool can run sub-agents, a single instruction is enough:
 ```text
 Run an Argos round on ./my-project in mode A. Run agent 01 first. When it finishes,
 run agents 02 to 10 in parallel, then 11, then 12. Each agent follows its own file in
-Argos/agents/. Report the path of audit/PRIORIDADES.md when done.
+Argos/agents/. Report the path of audit/PRIORITIES.md when done.
 ```
 
 ## 4 · Read the results
 
-1. Open **`audit/PRIORIDADES.md`**. The **Now** table is where to start.
+1. Open **`audit/PRIORITIES.md`**. The **Now** table is where to start.
 2. Open the report of any agent whose finding you want to understand. The first lines show its top three problems.
 3. Check **Contradictions** and **Decisions needed**: these need a human.
 4. After you fix something, re-run the agent that found it. When its report shows the fix, Mnemosyne closes the item with evidence.
@@ -98,7 +98,7 @@ Everything in `audit/` becomes public. Before the first push:
   audit/private/
   ```
 
-- Read `audit/PENDENCIAS.md` once. Titles are written to stand alone and avoid private data, but you know your product best.
+- Read `audit/PENDING.md` once. Titles are written to stand alone and avoid private data, but you know your product best.
 - Never keep credentials, tokens or personal data in `PRODUCT.md` or any report.
 
 ## 7 · Troubleshooting
@@ -111,7 +111,7 @@ Everything in `audit/` becomes public. Before the first push:
 | Many `UNVERIFIED` rows | Input mode B or C, or no test account | Move to mode A, or provide the missing input |
 | Metis refuses to run | Fewer than three fresh reports, or no map | Run more auditors first |
 | Two agents disagree | A real contradiction | Mnemosyne lists it under Contradictions; check the element yourself |
-| `PENDENCIAS.md` looks long | Agents ran many times | Run `12`; it closes duplicates and marks stale items without deleting history |
+| `PENDING.md` looks long | Agents ran many times | Run `12`; it closes duplicates and marks stale items without deleting history |
 | Pending IDs seem to jump | Each agent counts its own IDs | Expected: `P-HEP-007` follows `P-HEP-006` even if other agents added rows between |
 
 ## 8 · Keeping Argos healthy (maintainers)

@@ -1,6 +1,6 @@
 <!--
   EXAMPLE ONLY. Pebble Bakery is a fictional product.
-  In a real target repo this file lives at audit/PRIORIDADES.md.
+  In a real target repo this file lives at audit/PRIORITIES.md.
   It is REGENERATED from scratch by Mnemosyne at the end of every round. Do not edit it by hand.
 -->
 

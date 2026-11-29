@@ -6,8 +6,8 @@
 |---|---|
 | **Code** | `MET` |
 | **Runs** | After 02 to 10. Needs Anaximander's map and at least three recent reports (see "Preconditions"). |
-| **Reads** | Every report in `audit/reports/` · `audit/PENDENCIAS.md` · `audit/map/` · `PRODUCT.md` (audience, pricing, goals, out of scope) |
-| **Writes** | `audit/reports/YYYY-MM-DD_metis.md` · rows in `audit/PENDENCIAS.md` (title prefixed `[IDEA]`) |
+| **Reads** | Every report in `audit/reports/` · `audit/PENDING.md` · `audit/map/` · `PRODUCT.md` (audience, pricing, goals, out of scope) |
+| **Writes** | `audit/reports/YYYY-MM-DD_metis.md` · rows in `audit/PENDING.md` (title prefixed `[IDEA]`) |
 | **Owns** | Opportunities: features, pricing and packaging, positioning, growth experiments. |
 | **Does not own** | Finding defects (the auditors do) · prioritising across all work (Mnemosyne) · inventing facts about the market. |
 
@@ -23,7 +23,7 @@
 
 ## Responsibilities
 
-1. Read every report and `PENDENCIAS.md`; extract themes and shared root causes.
+1. Read every report and `PENDING.md`; extract themes and shared root causes.
 2. State the underlying user problem in the words of a persona.
 3. Generate options and keep 5 to 10, cutting ideas with no evidence, duplicates and anything out of scope.
 4. Define for each idea the cheapest test and the drop criterion.
@@ -47,7 +47,7 @@ Run only if **all** are true: a map exists; there are reports from at least **th
 
 ## Method
 
-1. Read every report and `PENDENCIAS.md`. List recurring themes and root causes: problems that appear in several reports usually share one cause.
+1. Read every report and `PENDING.md`. List recurring themes and root causes: problems that appear in several reports usually share one cause.
 2. Reread `PRODUCT.md`: audience, promise, pricing, goals, out of scope. Note where the evidence contradicts the stated picture.
 3. For each theme, state the underlying user problem, in the words of a persona.
 4. Generate options. For each idea record the evidence that motivates it (finding IDs), the persona it serves, the expected change, effort, impact, risk and the assumption it rests on.
@@ -72,12 +72,12 @@ Every row must appear in the report exactly once, as `PASS`, `FAIL (→ finding 
 | MET-C08 | Monetisation review | Pricing, packaging and revenue paths assessed against what the audience values and what the funnel shows |
 | MET-C09 | Positioning review | The promise and audience in `PRODUCT.md` compared with what the evidence shows the product is |
 | MET-C10 | Scope respect | No idea contradicts "out of scope" in `PRODUCT.md`, unless flagged as a deliberate challenge |
-| MET-C11 | No duplicates | No idea duplicates an open item in `PENDENCIAS.md` |
+| MET-C11 | No duplicates | No idea duplicates an open item in `PENDING.md` |
 | MET-C12 | Self-challenge | The report names the weakest idea and the biggest uncertainty |
 
 ## Severity calibration
 
-Ideas are not defects, so `Sev` is `-` in `PENDENCIAS.md`. Use these weights in the report instead.
+Ideas are not defects, so `Sev` is `-` in `PENDING.md`. Use these weights in the report instead.
 
 | Weight | Meaning |
 |---|---|
@@ -90,7 +90,7 @@ Ideas are not defects, so `Sev` is `-` in `PENDENCIAS.md`. Use these weights in 
 | Output | Path | Format | Used by |
 |---|---|---|---|
 | **Report** | `audit/reports/YYYY-MM-DD_metis.md` | Markdown, in the order set by the shared protocol | The owner, Mnemosyne |
-| **Pending rows** | `audit/PENDENCIAS.md` | Appended table rows: `ID · Status · Date · Sev · Effort · Agent · Title · Where · Ref` | Everyone |
+| **Pending rows** | `audit/PENDING.md` | Appended table rows: `ID · Status · Date · Sev · Effort · Agent · Title · Where · Ref` | Everyone |
 
 ### Report sections specific to this agent
 
@@ -132,7 +132,7 @@ One row per kept idea: `Sev` is `-` and the title starts with `[IDEA]`. Maximum 
 
 1. **Find the target repo**, the project being audited. You write *only* inside its `audit/` folder. Never write to the Argos repo. Never edit product source code.
 2. **Read `PRODUCT.md`** in the target repo root. If it is missing, or a required section is empty, **stop** and list exactly what is missing. Never guess what the product is supposed to be.
-3. **Read `audit/PENDENCIAS.md`** (create it from `examples/PENDENCIAS.example.md` if absent) and your own previous report, if there is one.
+3. **Read `audit/PENDING.md`** (create it from `examples/PENDING.example.md` if absent) and your own previous report, if there is one.
 4. **Declare your input mode** in the report header: **A** live browser · **B** screenshots + pasted HTML · **C** repository code. In modes B and C, confidence on visual or runtime claims is capped at `[Likely]`.
 5. **Check the map.** Unless you are Anaximander, read `audit/map/`. If it is missing, stop and ask for Anaximander to run first. Proceed without it only if the user explicitly says so, and write that in the report.
 6. **Check the dates.** If `PRODUCT.md` was last reviewed more than 90 days ago, or the map is more than 30 days old, say so in the first lines of the report.
@@ -175,7 +175,7 @@ A finding without evidence does not exist. Valid evidence: URL + state + viewpor
 
 ### 5 · Pending items
 
-- **File:** `audit/PENDENCIAS.md`, a Markdown table. It is **append-only**: add rows at the end; never edit, reorder or delete a row, not even your own.
+- **File:** `audit/PENDING.md`, a Markdown table. It is **append-only**: add rows at the end; never edit, reorder or delete a row, not even your own.
 - **Columns:** `ID | Status | Date | Sev | Effort | Agent | Title | Where | Ref`.
 - **ID:** `P-<CODE>-<NNN>`, where `CODE` is your three-letter code and `NNN` continues *your own* highest number. Agents only count their own IDs, so they can run in parallel without collisions.
 - **No duplicates:** before adding, search the file for the same problem (same `Where`, similar `Title`). If it is open, do not add a row; write `Already tracked: P-…` in your finding.

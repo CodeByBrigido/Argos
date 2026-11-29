@@ -1,6 +1,6 @@
 <!--
   EXAMPLE ONLY. Pebble Bakery is a fictional product.
-  In a real target repo this file lives at audit/PENDENCIAS.md.
+  In a real target repo this file lives at audit/PENDING.md.
 
   Rules (full text in CONTRACT.md §8):
   - APPEND-ONLY. Add rows at the end. Never edit, reorder or delete a row.

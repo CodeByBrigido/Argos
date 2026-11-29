@@ -7,7 +7,7 @@
 | **Code** | `XXX` |
 | **Runs** | When in the sequence, and whether it can run in parallel |
 | **Reads** | Files and inputs it depends on |
-| **Writes** | `audit/reports/YYYY-MM-DD_name.md` · rows in `audit/PENDENCIAS.md` |
+| **Writes** | `audit/reports/YYYY-MM-DD_name.md` · rows in `audit/PENDING.md` |
 | **Owns** | What this agent is responsible for |
 | **Does not own** | What it must hand off, and to whom |
 
@@ -57,7 +57,7 @@ Every row must appear in the report exactly once, as `PASS`, `FAIL (→ finding 
 | Output | Path | Format | Used by |
 |---|---|---|---|
 | **Report** | `audit/reports/YYYY-MM-DD_name.md` | Markdown, in the order set by the shared protocol | The owner, Mnemosyne |
-| **Pending rows** | `audit/PENDENCIAS.md` | Appended table rows | Everyone |
+| **Pending rows** | `audit/PENDING.md` | Appended table rows | Everyone |
 
 ### Report sections specific to this agent
 

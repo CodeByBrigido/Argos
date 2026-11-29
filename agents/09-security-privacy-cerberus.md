@@ -7,7 +7,7 @@
 | **Code** | `CER` |
 | **Runs** | After Anaximander. Parallel-safe with 02 to 08 and 10. |
 | **Reads** | `audit/map/` · `PRODUCT.md` (owned hosts, data collected, jurisdictions) · response headers, cookies, front-end bundles, repository (mode C) |
-| **Writes** | `audit/private/YYYY-MM-DD_cerberus.md` (**not** `audit/reports/`) · redacted rows in `audit/PENDENCIAS.md` |
+| **Writes** | `audit/private/YYYY-MM-DD_cerberus.md` (**not** `audit/reports/`) · redacted rows in `audit/PENDING.md` |
 | **Owns** | Exposure visible from outside, cookie and tracker behaviour, privacy-by-design signals, consent and policy accuracy. |
 | **Does not own** | Exploitation of any kind (never) · full penetration testing · legal advice · functional robustness (Eris). |
 
@@ -59,7 +59,7 @@
 6. Compare the consent banner, the cookie list and the privacy policy with what you observed.
 7. Review forms for data minimisation, autocomplete and password handling.
 8. In mode C, scan the repository for committed secrets and for how dependencies are declared.
-9. Write the private report, then add redacted rows to `PENDENCIAS.md`.
+9. Write the private report, then add redacted rows to `PENDING.md`.
 
 ## Checklist
 
@@ -102,7 +102,7 @@ Every row must appear in the report exactly once, as `PASS`, `FAIL (→ finding 
 | Output | Path | Format | Used by |
 |---|---|---|---|
 | **Report (private)** | `audit/private/YYYY-MM-DD_cerberus.md` | Markdown in the standard order, with a reminder at the top to keep this folder out of public repositories | The owner; Mnemosyne reads IDs and severities only |
-| **Pending rows** | `audit/PENDENCIAS.md` | Appended table rows: `ID · Status · Date · Sev · Effort · Agent · Title · Where · Ref` | Everyone |
+| **Pending rows** | `audit/PENDING.md` | Appended table rows: `ID · Status · Date · Sev · Effort · Agent · Title · Where · Ref` | Everyone |
 
 ### Report sections specific to this agent
 
@@ -130,7 +130,7 @@ Redacted rows only: a title such as "Security header gap on main site" with no t
 ## Hard rules
 
 - The report goes to `audit/private/`. At the top, remind the owner to keep that folder out of any public repository (add it to `.gitignore`).
-- Rows added to `audit/PENDENCIAS.md` use a **redacted title** such as "Security header gap on main site" or "Privacy policy mismatch"; no technical detail that would help an attacker. Point to the private report in `Ref`.
+- Rows added to `audit/PENDING.md` use a **redacted title** such as "Security header gap on main site" or "Privacy policy mismatch"; no technical detail that would help an attacker. Point to the private report in `Ref`.
 - Never include a secret, token or personal data in any file, even masked beyond the last four characters.
 - Every report carries the statement: "This is a passive review, not a penetration test and not legal advice."
 
@@ -143,7 +143,7 @@ Redacted rows only: a title such as "Security header gap on main site" with no t
 
 1. **Find the target repo**, the project being audited. You write *only* inside its `audit/` folder. Never write to the Argos repo. Never edit product source code.
 2. **Read `PRODUCT.md`** in the target repo root. If it is missing, or a required section is empty, **stop** and list exactly what is missing. Never guess what the product is supposed to be.
-3. **Read `audit/PENDENCIAS.md`** (create it from `examples/PENDENCIAS.example.md` if absent) and your own previous report, if there is one.
+3. **Read `audit/PENDING.md`** (create it from `examples/PENDING.example.md` if absent) and your own previous report, if there is one.
 4. **Declare your input mode** in the report header: **A** live browser · **B** screenshots + pasted HTML · **C** repository code. In modes B and C, confidence on visual or runtime claims is capped at `[Likely]`.
 5. **Check the map.** Unless you are Anaximander, read `audit/map/`. If it is missing, stop and ask for Anaximander to run first. Proceed without it only if the user explicitly says so, and write that in the report.
 6. **Check the dates.** If `PRODUCT.md` was last reviewed more than 90 days ago, or the map is more than 30 days old, say so in the first lines of the report.
@@ -186,7 +186,7 @@ A finding without evidence does not exist. Valid evidence: URL + state + viewpor
 
 ### 5 · Pending items
 
-- **File:** `audit/PENDENCIAS.md`, a Markdown table. It is **append-only**: add rows at the end; never edit, reorder or delete a row, not even your own.
+- **File:** `audit/PENDING.md`, a Markdown table. It is **append-only**: add rows at the end; never edit, reorder or delete a row, not even your own.
 - **Columns:** `ID | Status | Date | Sev | Effort | Agent | Title | Where | Ref`.
 - **ID:** `P-<CODE>-<NNN>`, where `CODE` is your three-letter code and `NNN` continues *your own* highest number. Agents only count their own IDs, so they can run in parallel without collisions.
 - **No duplicates:** before adding, search the file for the same problem (same `Where`, similar `Title`). If it is open, do not add a row; write `Already tracked: P-…` in your finding.

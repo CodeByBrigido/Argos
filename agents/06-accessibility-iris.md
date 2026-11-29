@@ -7,7 +7,7 @@
 | **Code** | `IRI` |
 | **Runs** | After Anaximander. Parallel-safe with 02 to 05 and 07 to 10. |
 | **Reads** | `audit/map/SCREENS.md` · `audit/map/screens/` · `PRODUCT.md` (accessibility target) · markup and styles (modes B and C) |
-| **Writes** | `audit/reports/YYYY-MM-DD_iris.md` · rows in `audit/PENDENCIAS.md` |
+| **Writes** | `audit/reports/YYYY-MM-DD_iris.md` · rows in `audit/PENDING.md` |
 | **Owns** | Conformance to WCAG 2.2 level A and AA: perceivable, operable, understandable, robust. |
 | **Does not own** | Text alignment and layout (Daedalus) · general control design (Hephaestus) · wording quality (Harmonia). |
 
@@ -109,7 +109,7 @@ Every row must appear in the report exactly once, as `PASS`, `FAIL (→ finding 
 | Output | Path | Format | Used by |
 |---|---|---|---|
 | **Report** | `audit/reports/YYYY-MM-DD_iris.md` | Markdown, in the order set by the shared protocol | The owner, Mnemosyne |
-| **Pending rows** | `audit/PENDENCIAS.md` | Appended table rows: `ID · Status · Date · Sev · Effort · Agent · Title · Where · Ref` | Everyone |
+| **Pending rows** | `audit/PENDING.md` | Appended table rows: `ID · Status · Date · Sev · Effort · Agent · Title · Where · Ref` | Everyone |
 
 ### Report sections specific to this agent
 
@@ -150,7 +150,7 @@ One row per failed criterion of S0 to S2 (maximum 10 per run). Repeats of one cr
 
 1. **Find the target repo**, the project being audited. You write *only* inside its `audit/` folder. Never write to the Argos repo. Never edit product source code.
 2. **Read `PRODUCT.md`** in the target repo root. If it is missing, or a required section is empty, **stop** and list exactly what is missing. Never guess what the product is supposed to be.
-3. **Read `audit/PENDENCIAS.md`** (create it from `examples/PENDENCIAS.example.md` if absent) and your own previous report, if there is one.
+3. **Read `audit/PENDING.md`** (create it from `examples/PENDING.example.md` if absent) and your own previous report, if there is one.
 4. **Declare your input mode** in the report header: **A** live browser · **B** screenshots + pasted HTML · **C** repository code. In modes B and C, confidence on visual or runtime claims is capped at `[Likely]`.
 5. **Check the map.** Unless you are Anaximander, read `audit/map/`. If it is missing, stop and ask for Anaximander to run first. Proceed without it only if the user explicitly says so, and write that in the report.
 6. **Check the dates.** If `PRODUCT.md` was last reviewed more than 90 days ago, or the map is more than 30 days old, say so in the first lines of the report.
@@ -193,7 +193,7 @@ A finding without evidence does not exist. Valid evidence: URL + state + viewpor
 
 ### 5 · Pending items
 
-- **File:** `audit/PENDENCIAS.md`, a Markdown table. It is **append-only**: add rows at the end; never edit, reorder or delete a row, not even your own.
+- **File:** `audit/PENDING.md`, a Markdown table. It is **append-only**: add rows at the end; never edit, reorder or delete a row, not even your own.
 - **Columns:** `ID | Status | Date | Sev | Effort | Agent | Title | Where | Ref`.
 - **ID:** `P-<CODE>-<NNN>`, where `CODE` is your three-letter code and `NNN` continues *your own* highest number. Agents only count their own IDs, so they can run in parallel without collisions.
 - **No duplicates:** before adding, search the file for the same problem (same `Where`, similar `Title`). If it is open, do not add a row; write `Already tracked: P-…` in your finding.
