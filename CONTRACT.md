@@ -71,15 +71,17 @@ A literal fact read from source or pasted text (a string, an attribute, a CSS va
 
 ```mermaid
 flowchart LR
-    A[01 Anaximander<br/>map] --> B[02 to 10<br/>auditors<br/>any order, parallel-safe]
+    A[01 Anaximander<br/>map] --> B[02 to 10<br/>auditors<br/>independent batches of at most 4]
     B --> C[11 Metis<br/>ideas]
     C --> D[12 Mnemosyne<br/>curation]
 ```
 
 - **01** runs first. Every other agent reads its map. Without a map an agent stops, unless the user explicitly tells it to proceed, and the report says so.
-- **02 to 10** are independent. They may run in parallel, because each writes its own report and its own pending IDs.
+- **02 to 10** are independent and may run in any order. When the Master coordinates a round, it launches them as separate calls in batches of no more than four and validates each result before continuing. The Master schedule is in [`agents/_MASTER.md`](agents/_MASTER.md).
 - **11** needs the map and at least three reports from other agents, all under 30 days old.
 - **12** runs last in every round.
+- A runtime without real independent-agent calls, a four-call concurrency limit, shared workspace access or result inspection cannot complete a Master-run round. It must report `NOT RUN` and the missing capability; simulated calls or reports are forbidden.
+- In an orchestrated round, specialists return proposed `PENDING.md` rows to the Master. The Master validates and appends them serially after each batch, so parallel workers never overwrite the shared file. Direct single-agent runs follow the normal append rule.
 
 ## 6 · Reports
 
@@ -167,6 +169,7 @@ One shared Markdown table that every agent appends to. See [`examples/PENDING.ex
 | Rule | Detail |
 |---|---|
 | **Append-only** | Add rows at the end. Never edit, reorder or delete any row, not even your own. |
+| **Master-run batches** | Specialists return proposed rows; the Master checks and appends them one at a time after the batch. Workers do not edit the shared file concurrently. |
 | **ID** | `P-<CODE>-<NNN>`. `CODE` is the agent's three-letter code; `NNN` continues that agent's own highest number. No collisions, even when agents run in parallel. |
 | **Row fields** | A new row has `Status` `OPEN`. `Date` is `YYYY-MM-DD`. `Agent` is the lowercase agent name and version (`hephaestus@1.0.0`). `Where` is written as in the finding. `Ref` is the report path relative to `audit/` plus the finding ID after a `#` (`reports/2026-11-24_hephaestus.md#HEP-01`; it need not match a Markdown heading slug); for a status change it holds the evidence or the surviving ID. |
 | **Header** | If the file does not exist, the agent creates it with the title, the line "Append-only. The current status of an item is its last row." and the column row. |

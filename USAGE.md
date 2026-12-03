@@ -90,13 +90,18 @@ Give the assistant access to the project. It derives routes, components and text
 
 ### Running a whole round in one go
 
-If your tool can run sub-agents, a single instruction is enough:
+Use the installed Master file when the runtime can launch independent sub-agents and share the target workspace:
 
 ```text
-Run an Argos round on ./my-project in mode A. Run agent 01 first. When it finishes,
-run agents 02 to 10 in parallel, then 11, then 12. Each agent follows its own file in
-.argos/agents/. Report the path of audit/PRIORITIES.md when done.
+Read .argos/agents/_MASTER.md and coordinate one real Argos audit round on ./my-project.
+Input mode: A (live browser) at https://staging.example.com
+Use only the authorised hosts and test accounts in PRODUCT.md. Ask me for credentials when needed; never save them.
 ```
+
+The Master checks its capabilities before launching any agent. It runs Anaximander first, then specialists 02–05 and 06–09 in separate batches of at most four, then Peitho, Metis and Mnemosyne in order. It inspects reports and evidence, targets incomplete agents for up to two retries, and serializes accepted rows into `audit/PENDING.md`.
+
+If the runtime cannot launch real independent agents, share the target files and inspect their written results, the Master returns `NOT RUN` and names the missing capability. It does not imitate multiple agents or fabricate reports. You can instead run each specialist file in its own real session and review each result yourself; that is not a completed Master-coordinated round.
+
 
 ## 4 · Read the results
 
