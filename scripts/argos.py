@@ -191,8 +191,11 @@ def sync(target: Path, mode: str, force: bool, dry: bool, also, no_product: bool
         h = sha(data)
         meta = {"sha256": h}
         if rel.startswith("agents/"):
-            a = agents[rel.split("/", 1)[1]]
-            meta.update(name=a.name, version=a.version)
+            a = agents.get(rel.split("/", 1)[1])
+            if a:
+                meta.update(name=a.name, version=a.version)
+            elif rel != "agents/_MASTER.md":
+                raise ValueError(f"unrecognised agent bundle file: {rel}")
         dst = dest / rel
         recorded = old.get(rel, {}).get("sha256")
         if not dst.exists():

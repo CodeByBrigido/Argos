@@ -27,7 +27,7 @@ jobs:
           with tempfile.TemporaryDirectory() as temp:
               project = pathlib.Path(temp) / "project"
               project.mkdir()
-              subprocess.run([sys.executable, str(source / "scripts" / "argos.py"), "install", str(project)], check=True, capture_output=True, text=True)
+              subprocess.run([sys.executable, str(source / "scripts" / "argos.py"), "install", str(project)], check=True)
               master = project / ".argos" / "agents" / "_MASTER.md"
               assert master.is_file(), "installer did not copy the Master"
               assert "Runtime capability gate" in master.read_text(encoding="utf-8")
