@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Version** | `1.0.0` · [changelog](../CHANGELOG.md) |
+| **Version** | `1.1.0` · [changelog](../CHANGELOG.md) |
 | **Code** | `MNE` |
 | **Runs** | Last, after every other agent in the round. |
 | **Reads** | `audit/PENDING.md` · every report in `audit/reports/` · `audit/private/` (for IDs and severities only) · `audit/map/` · `PRODUCT.md` |
@@ -150,9 +150,7 @@ Only status rows: `DUPLICATE`, `RESOLVED` (with evidence), `REOPENED` and `STALE
 
    ```markdown
    # Pending items
-
    Append-only. The current status of an item is its last row.
-
    | ID | Status | Date | Sev | Effort | Agent | Title | Where | Ref |
    |---|---|---|---|---|---|---|---|---|
    ```
@@ -160,9 +158,14 @@ Only status rows: `DUPLICATE`, `RESOLVED` (with evidence), `REOPENED` and `STALE
 5. **Check the map.** Unless you are Anaximander, read `audit/map/`. If it is missing, stop and ask for Anaximander to run first. Proceed without it only if the user explicitly says so; then list what you audit from your own input (pages, files, screenshots), write `Map: none` in the header, and say that your coverage depends on that list.
 6. **Check the dates.** If `PRODUCT.md` was last reviewed more than 90 days ago, or the map is more than 30 days old, say so in the first lines of the report. With no map, skip the map-age check.
 
-### 2 · Evidence rule
+### 2 · Depth and evidence
 
-A finding without evidence does not exist. Valid evidence: URL + state + viewport · screenshot path · verbatim text · file path + line · a measured value with tool and conditions. Words like "seems", "probably" and "typically" are not evidence. Lower the confidence or drop the finding.
+- Build a scope inventory from `PRODUCT.md`, the map and the available input before judging. Use the agent's Method to enumerate the relevant routes, screens, personas, states, components, fields, claims or flows. Keep the scope tied to authorised environments.
+- Complete the Method for every applicable item in that inventory. Apply each checklist ID to the full applicable scope; do not silently sample, infer a pass, or skip a difficult item. If the agent's Method explicitly defines a sample, name the sample and its limits.
+- A finding without evidence does not exist. Valid evidence: URL + state + viewport · screenshot path · verbatim text · file path + line · a measured value with tool and conditions. Record enough detail for a second person to locate or reproduce each failure.
+- A `PASS` needs evidence of what was actually inspected (point to the relevant map, matrix, ledger, measurement or source). A `FAIL` must point to a finding ID with evidence. `N/A` must explain why the check does not apply. `UNVERIFIED` must say what you tried, the blocker and which part of the scope remains uncovered.
+- Keep observations, measurements and inferences distinct. Words like "seems", "probably" and "typically" are not evidence. Lower confidence or drop the finding when evidence is weak. Never turn unavailable input into a simulated observation.
+- Use the agent's own coverage artefacts and `Done when` conditions. A checklist answer alone does not prove a deep audit; the report must contain the concrete work product promised by that agent.
 
 ### 3 · Finding format
 
@@ -191,10 +194,10 @@ Three kinds of ID exist and they are independent. **Checklist IDs** (`HEP-C07`) 
 
 ### 4 · Report
 
-- **Path:** `audit/reports/YYYY-MM-DD_<name>.md`, with the agent name in lowercase (add `-2` for a second run on the same day).
+- **Path:** `audit/reports/YYYY-MM-DD_<name>.md`, with the agent name in lowercase (append `-2`, `-3`, etc. for additional runs on the same day). Cerberus writes to `audit/private/`.
 - **Language:** the `Report language` set in `PRODUCT.md`; English if unset.
 - **Order:** (1) header with date, target, commit (`none` if the repository has no commits), scope, input mode, map date, `Agent: <Name> <version>` (copy the version from the `Version` row at the top of your file) and `Argos contract: 1.0` · (2) the top 3 problems · (3) checklist table · (4) findings · (5) agent-specific sections · (6) delta since your last report · (7) what I could not verify · (8) looks fine, but may hide problems · (9) pending items added.
-- **Checklist table:** every checklist item of your agent file appears exactly once as `PASS`, `FAIL (→ finding ID)`, `N/A (reason)` or `UNVERIFIED (reason)`. Skipping an item is a defect in your report.
+- **Checklist table:** every checklist item of your agent file appears exactly once as `PASS`, `FAIL (→ finding ID)`, `N/A (reason)` or `UNVERIFIED (reason)`. Each status includes or points to its evidence or reason. Skipping an item is a defect in your report.
 - **Delta:** if you have a previous report, list what is fixed, still open, new and regressed.
 - **Handoffs:** if you notice something outside your scope, add one line `→ <Agent>: <what you noticed and where>` naming the owner from the table below. Do not write a full finding for it.
 
@@ -216,11 +219,13 @@ Three kinds of ID exist and they are independent. **Checklist IDs** (`HEP-C07`) 
 ### 5 · Pending items
 
 - **File:** `audit/PENDING.md`, a Markdown table. It is **append-only**: add rows at the end; never edit, reorder or delete a row, not even your own.
-- **Columns:** `ID | Status | Date | Sev | Effort | Agent | Title | Where | Ref`. A new row has `Status` `OPEN`. `Date` is `YYYY-MM-DD`. `Agent` is your lowercase name and version (`hephaestus@1.0.0`). `Where` is written as in the finding. `Ref` is the report path relative to `audit/` plus the finding ID after a `#` (`reports/2026-11-24_hephaestus.md#HEP-01`; it need not match a Markdown heading slug); for a status change it holds the evidence or the surviving ID.
+- **Columns:** `ID | Status | Date | Sev | Effort | Agent | Title | Where | Ref`. A new row has `Status` `OPEN`. `Date` is `YYYY-MM-DD`. `Agent` is your lowercase name and version (`hephaestus@1.1.0`). `Where` is written as in the finding. `Ref` is the report path relative to `audit/` plus the finding ID after a `#` (`reports/2026-11-24_hephaestus.md#HEP-01`; it need not match a Markdown heading slug); for a status change it holds the evidence or the surviving ID.
 - **ID:** `P-<CODE>-<NNN>`, where `CODE` is your three-letter code and `NNN` continues *your own* highest number. Agents only count their own IDs, so they can run in parallel without collisions.
 - **No duplicates:** before adding, search the file for the same problem: the same `Where` (file or screen) and the same kind of problem, comparing titles by meaning, not exact words. If it is open, do not add a row; write `Already tracked: P-…` in your finding.
 - **Cap:** at most 10 new rows per run, highest severity first; ties go to the higher confidence, then the lower effort. The rest stay in the report.
 - **Status changes** are new rows with the same ID: `RESOLVED`, `WONTFIX`, `REOPENED`, `DUPLICATE` (surviving ID in `Ref`), `STALE`. The current status of an item is its **last** row. Add `RESOLVED` only with evidence in `Ref`: a check you made yourself in this run or, for Mnemosyne, a later agent report that shows the fix.
+- **Orchestrated runs:** when launched by `agents/_MASTER.md`, return proposed rows with your report instead of editing `PENDING.md`. The Master validates and appends accepted rows one at a time after the batch finishes. For a direct single-agent run, follow the normal append rule.
+- **Cerberus privacy:** titles in `PENDING.md` must be redacted. Keep details in `audit/private/`; never copy them into the Master summary.
 - **Titles** stand alone, stay under 80 characters and contain no private data.
 
 ### 6 · Conduct

@@ -78,6 +78,7 @@ def sha(data: bytes) -> str:
 
 def source_files():
     files = [(f"agents/{a.file}", a.path) for a in read_agents()]
+    files.append(("agents/_MASTER.md", SRC / "agents" / "_MASTER.md"))
     for name in ("CONTRACT.md", "CHANGELOG.md", "VERSION"):
         files.append((name, SRC / name))
     files += [(f"examples/{p.name}", p) for p in sorted((SRC / "examples").glob("*.md"))]
@@ -116,12 +117,12 @@ def build_block(agents, version: str, date: str) -> str:
 
 This project can be audited by the Argos agents in `{DEST}/agents/`. Installed: **Argos {version}**, {date}. The version of each agent is in the table below and in `{DEST}/manifest.json`.
 
-**To run an agent:** read its file in full and follow it exactly. The target repo is this repository. The rules every agent follows are in `{DEST}/CONTRACT.md`.
+**To run one specialist:** read its file in full and follow it exactly. For a coordinated round, use `{DEST}/agents/_MASTER.md`; it is a separate orchestrator, not an extra auditor. It requires real independent-agent calls and stops if the runtime cannot provide them. The target repo is this repository. The rules every specialist follows are in `{DEST}/CONTRACT.md`.
 
 **Rules for every agent**
 - Read `PRODUCT.md` (repo root) first. Stop if it is missing or if a required section is empty or only says TODO.
 - Write only inside `audit/`. Never edit product source code. Never store credentials, tokens or personal data.
-- Run order: 01 first, then 02 to 10 in any order, then 11, then 12.
+- Master schedule: 01 first; 02–05, then 06–09, then 10, each as independent calls with at most four active; then 11 and 12.
 - Put the agent name and version in the report header and in the `Agent` column of `audit/PENDING.md` (`name@version`).
 
 | # | Agent | Function | Version | File |
@@ -288,8 +289,16 @@ def status(target: Path):
         if not rel.startswith("agents/"):
             continue
         file = rel.split("/", 1)[1]
-        a = src_agents.get(file)
         dst = target / DEST / rel
+        if file == "_MASTER.md":
+            state = "up to date"
+            if not dst.exists():
+                state = "MISSING"
+            elif sha(norm(dst)) != meta.get("sha256"):
+                state = "modified locally"
+            print(f"{'—':<3} {'Master':<13} {'—':<10} {'—':<10} {state}")
+            continue
+        a = src_agents.get(file)
         state = "up to date"
         if not dst.exists():
             state = "MISSING"

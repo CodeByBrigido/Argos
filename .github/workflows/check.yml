@@ -15,3 +15,22 @@ jobs:
           python-version: "3.x"
       - name: Agents in sync, roster within cap, no personal data
         run: python scripts/check_protocol.py
+      - name: Installer includes the Master orchestrator
+        run: |
+          python - <<'PY'
+          import pathlib
+          import subprocess
+          import sys
+          import tempfile
+
+          source = pathlib.Path.cwd()
+          with tempfile.TemporaryDirectory() as temp:
+              project = pathlib.Path(temp) / "project"
+              project.mkdir()
+              subprocess.run([sys.executable, str(source / "scripts" / "argos.py"), "install", str(project)], check=True, capture_output=True, text=True)
+              master = project / ".argos" / "agents" / "_MASTER.md"
+              assert master.is_file(), "installer did not copy the Master"
+              assert "Runtime capability gate" in master.read_text(encoding="utf-8")
+              instructions = (project / "AGENTS.md").read_text(encoding="utf-8")
+              assert ".argos/agents/_MASTER.md" in instructions, "managed instructions do not point to the Master"
+          PY

@@ -12,6 +12,7 @@ Checks
   5. The README roster table matches the agent files.
   6. templates/PRODUCT.template.md exists.
   7. No e-mail addresses (except noreply / example.*) and no local absolute paths.
+  8. The separate Master has an honest runtime gate and is included in installation.
 """
 import re
 import sys
@@ -22,6 +23,7 @@ import argos  # noqa: E402  (same folder)
 
 ROOT = Path(__file__).resolve().parent.parent
 AGENTS = ROOT / "agents"
+MASTER = AGENTS / "_MASTER.md"
 START, END = "<!-- PROTOCOL:START -->", "<!-- PROTOCOL:END -->"
 ROSTER_START, ROSTER_END = "<!-- ROSTER:START", "<!-- ROSTER:END -->"
 MAX_AGENTS = 12
@@ -52,6 +54,17 @@ def main() -> int:
     block = protocol_block()
     files = sorted(p for p in AGENTS.glob("[0-9][0-9]-*.md"))
 
+    # The Master is a separate orchestrator, not a thirteenth specialist.
+    if not MASTER.is_file():
+        errors.append("agents/_MASTER.md is missing")
+    else:
+        master_text = MASTER.read_text(encoding="utf-8").lower()
+        for required in ("runtime capability gate", "independently instructed calls",
+                         "no more than four calls active", "do not fabricate agent calls",
+                         "02–05", "06–09", "two targeted retries", "completion standard"):
+            if required not in master_text:
+                errors.append(f"agents/_MASTER.md: missing orchestration requirement '{required}'")
+
     # 1-3: roster, protocol, headings, versions
     if len(files) > MAX_AGENTS:
         errors.append(f"roster has {len(files)} agents; the cap is {MAX_AGENTS}")
@@ -81,6 +94,13 @@ def main() -> int:
     except ValueError as exc:
         errors.append(str(exc))
         agents = []
+    if agents:
+        if not any(rel == "agents/_MASTER.md" and path == MASTER for rel, path in argos.source_files()):
+            errors.append("scripts/argos.py: agents/_MASTER.md is not included in the install bundle")
+        block_text = argos.build_block(agents, argos.argos_version(), "2000-01-01")
+        if ".argos/agents/_MASTER.md" not in block_text:
+            errors.append("scripts/argos.py: managed AGENTS.md block does not point to the Master")
+
     for a in agents:
         if not a.version or not SEMVER.match(a.version):
             errors.append(f"{a.file}: missing or invalid `Version` row (expected | **Version** | `1.0.0` ... |)")

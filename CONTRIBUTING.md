@@ -32,14 +32,14 @@ Twelve agents is a design decision, not a milestone. Too many auditors produce o
 
 5. If you change the protocol in a way that alters report structure, IDs or file locations, update [`CONTRACT.md`](CONTRACT.md) and raise its version.
 6. **Bump the version.** Raise the agent's `Version` row (major: a checklist ID, output or report section removed or renamed; minor: something added; patch: wording), add a row for it in the new `CHANGELOG.md` section, and update `VERSION` if this is a release. A protocol change raises every agent. Details: [CONTRACT.md §12](CONTRACT.md).
-7. Run `python scripts/check_protocol.py --fix` and then `python scripts/check_protocol.py` before you open a pull request.
+7. Keep the separate Master file in the install bundle and preserve its runtime capability gate. Run `python scripts/check_protocol.py --fix` and then `python scripts/check_protocol.py` before you open a pull request; CI also smoke-tests that installation copies the Master.
 
 ## Principles to preserve
 
 - **Evidence or it didn't happen.** Nothing may weaken the evidence rule.
 - **Append-only pending list.** Nothing may let an agent edit another agent's rows.
 - **Passive security.** Argos performs no exploitation, brute force, credential guessing or load testing. Proposals that add any of these will be declined.
-- **No lock-in.** Agents must stay plain Markdown that any AI can read.
+- **No lock-in.** Agents and the Master stay plain Markdown that any AI can read. The Master may only claim orchestration when the runtime launches real independent agent calls; it stops with `NOT RUN` when that support is missing.
 - **No personal data.** No names of real products, clients, paths, e-mail addresses or credentials in agents or examples. Use a fictional product.
 
 ## Pull requests
